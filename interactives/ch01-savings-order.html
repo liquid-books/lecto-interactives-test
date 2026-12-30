@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Put a savings plan in order</title><style>
+*{box-sizing:border-box}html{background:#fff}body{margin:0;padding:20px 22px;font:17px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;color:#17132b;border-left:8px solid #1F5FBF}
+h1{font-size:23px;line-height:1.2;margin:0 0 6px}h2{font-size:19px;margin:0 0 4px}p{margin:0}.see,.do{max-width:64ch}.do{font-weight:650;margin:6px 0 16px}.so{margin-top:16px;padding-top:12px;border-top:2px solid #17132b;max-width:64ch}
+button{font:inherit;font-weight:600;font-size:16px;line-height:1.3;min-height:44px;padding:9px 16px;border:2px solid #17132b;border-radius:10px;background:#fff;color:#17132b;cursor:pointer}
+button:hover:not(:disabled),button[aria-pressed=true]{background:#F28C28;color:#17132B}button:disabled{opacity:.4;cursor:default}.go{background:#1F5FBF;color:#FFFFFF}
+:focus-visible{outline:3px solid #17132b;outline-offset:2px}[hidden]{display:none}
+.say{min-height:3em;margin-top:12px;font-weight:600}.card{font-size:20px;font-weight:700;padding:16px 18px;background:#F28C28;color:#17132B;border-radius:12px;margin-bottom:12px}
+.parts{display:flex;align-items:stretch;gap:0;margin-bottom:14px}.parts div{flex:1;display:grid;place-items:center;text-align:center;padding:14px 8px;border:2px solid #17132b;border-radius:10px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.parts .lit{background:#1F5FBF;color:#FFFFFF}.parts i{flex:none;align-self:center;width:18px;height:2px;background:#17132b;position:relative;margin:0 3px}.parts i::after{content:"";position:absolute;right:0;top:-4px;border:5px solid transparent;border-left-color:#17132b;border-right:0}
+.story{min-height:7em}.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 24px}.knobs label{display:grid;grid-template-columns:1fr auto;font-weight:600}.knobs input{grid-column:1/-1;width:100%;height:44px;accent-color:#1F5FBF;margin:0}
+.big{font-size:22px;font-weight:750;margin:8px 0}svg{width:100%;height:auto;display:block}svg text{font-size:15px;fill:#17132b}.axis{stroke:#17132b;stroke-width:2;fill:none}.line{stroke:#1F5FBF;stroke-width:5;fill:none;stroke-linejoin:round}.dot{fill:#F28C28;stroke:#17132b;stroke-width:3}.cap{font-size:15px;color:#5b5770}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.bins button{width:100%}.bins ul{margin:8px 0 0;padding-left:18px;font-size:16px}
+.order{padding-left:26px;margin:0 0 12px}.order li{padding:5px 0}.order li span{display:inline-block;min-width:min(100%,58%);margin-right:8px}.order button{margin-right:6px}.order .ok span{color:#0a6b40;font-weight:650}.order .no span{color:#a81c08;font-weight:650}
+.options{display:grid;gap:8px}.options button{text-align:left}
+@media(max-width:560px){body{padding:16px}.parts{flex-direction:column}.parts i{width:2px;height:16px;margin:3px 0}.parts i::after{right:-4px;top:auto;bottom:0;border:5px solid transparent;border-top-color:#17132b;border-bottom:0}svg text{font-size:24px}}</style></head>
+<body><script>addEventListener('error',function(e){parent.postMessage({lecto:'error',message:String(e.message)},'*')})</script>
+<h1>Put a savings plan in order</h1><p class="see">Four steps of one common plan, mixed up.</p><p class="do">Move the steps up or down, then check your order.</p>
+<div id="play"></div>
+<p class="so"><b>What this shows:</b> You cannot save steadily until you know what you spend.</p>
+<script>window.DATA={"id":"ch01-savings-order","title":"Put a savings plan in order","see":"Four steps of one common plan, mixed up.","do":"Move the steps up or down, then check your order.","so":"You cannot save steadily until you know what you spend.","kind":"order","items":["Track what you spend","Set a monthly amount to save","Move it automatically on payday","Raise the amount when your pay goes up"],"why":"Each step depends on knowing the one before it."}</script><script>/* Plays one interactive. Runs alone inside a sealed frame, in the book,
+   in Canvas or in the editor. No libraries and no network. */
+(function () {
+  var D = window.DATA, root = document.getElementById('play')
+  function el(tag, props, kids) {
+    var n = document.createElement(tag)
+    for (var k in props || {}) k === 'text' ? (n.textContent = props[k]) : k.slice(0, 2) === 'on' ? n.addEventListener(k.slice(2), props[k]) : n.setAttribute(k, props[k])
+    ;(kids || []).forEach(function (c) { n.appendChild(c) })
+    return n
+  }
+  function btn(text, fn, cls) { return el('button', { type: 'button', text: text, onclick: fn, class: cls || '' }) }
+  var say = el('p', { class: 'say', role: 'status' })
+  function shuffle(a) {
+    a = a.slice()
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t }
+    return a
+  }
+  var play = {
+    steps: function () {
+      var at = 0, box = el('div', { class: 'parts' }), head = el('h2'), text = el('p'), count = el('span')
+      var back = btn('Back', function () { at--; draw() }), next = btn('Next step', function () { at = at === D.steps.length - 1 ? 0 : at + 1; draw() }, 'go')
+      function draw() {
+        var s = D.steps[at]
+        box.textContent = ''
+        D.parts.forEach(function (p, i) {
+          if (i) box.appendChild(el('i', { 'aria-hidden': 'true' }))
+          box.appendChild(el('div', { class: s.lit.indexOf(i) >= 0 ? 'lit' : '', text: p }))
+        })
+        head.textContent = s.title; text.textContent = s.text
+        count.textContent = 'Step ' + (at + 1) + ' of ' + D.steps.length
+        back.disabled = at === 0
+        next.textContent = at === D.steps.length - 1 ? 'Start over' : 'Next step'
+      }
+      root.append(box, el('div', { class: 'story', 'aria-live': 'polite' }, [head, text]), el('div', { class: 'bar' }, [back, next, count]))
+      draw()
+    },
+    sliders: function () {
+      var v = {}, last = 0, NSVG = 'http://www.w3.org/2000/svg'
+      var F = { '+': function (a, b) { return a + b }, '-': function (a, b) { return a - b }, '*': function (a, b) { return a * b }, '/': function (a, b) { return a / b }, '^': Math.pow, min: Math.min, max: Math.max, sqrt: Math.sqrt, abs: Math.abs, round: Math.round, exp: Math.exp, ln: Math.log, log: Math.log10, sin: Math.sin, cos: Math.cos }
+      function run(n, s) { return typeof n === 'number' ? n : typeof n === 'string' ? s[n] : F[n[0]].apply(null, n.slice(1).map(function (x) { return run(x, s) })) }
+      function show(n) { return isFinite(n) ? (Math.abs(n) >= 1000 ? Math.round(n) : Math.round(n * 100) / 100).toLocaleString() : 'no answer' }
+      function unit(x, u) { return x + (u ? (u === '%' ? '' : ' ') + u : '') }
+      var big = el('p', { class: 'big', role: 'status' }), knobs = el('div', { class: 'knobs' }), cap = el('p', { class: 'cap' })
+      var svg = document.createElementNS(NSVG, 'svg'); svg.setAttribute('viewBox', '0 0 600 210'); svg.setAttribute('aria-hidden', 'true')
+      function shape(tag, a, text) { var n = document.createElementNS(NSVG, tag); for (var k in a) n.setAttribute(k, a[k]); if (text) n.textContent = text; svg.appendChild(n) }
+      D.inputs.forEach(function (x, i) {
+        v[x.name] = x.value
+        var out = el('b'), r = el('input', { type: 'range', min: x.min, max: x.max, step: x.step, value: x.value })
+        function set() { v[x.name] = Number(r.value); out.textContent = unit(show(v[x.name]), x.unit); r.setAttribute('aria-valuetext', out.textContent) }
+        r.addEventListener('input', function () { last = i; set(); draw() })
+        set()
+        knobs.appendChild(el('label', {}, [el('span', { text: x.label }), out, r]))
+      })
+      function draw() {
+        var x = D.inputs[last], y = run(D.tree, v), pts = [], lo = Infinity, hi = -Infinity
+        for (var i = 0; i <= 60; i++) {
+          var s = Object.assign({}, v); s[x.name] = x.min + (x.max - x.min) * i / 60
+          var p = run(D.tree, s); if (!isFinite(p)) { pts.push(null); continue }
+          pts.push(p); lo = Math.min(lo, p); hi = Math.max(hi, p)
+        }
+        if (isFinite(y)) { lo = Math.min(lo, y); hi = Math.max(hi, y) }
+        lo = Math.min(lo, 0); if (hi <= lo) hi = lo + 1
+        function X(i) { return 50 + 530 * i / 60 } function Y(p) { return 170 - 145 * (p - lo) / (hi - lo) }
+        svg.textContent = ''
+        shape('path', { d: 'M50 20V170H580', class: 'axis' })
+        shape('text', { x: 44, y: 28, 'text-anchor': 'end' }, show(hi)); shape('text', { x: 44, y: 174, 'text-anchor': 'end' }, show(lo))
+        shape('text', { x: 50, y: 198 }, show(x.min)); shape('text', { x: 580, y: 198, 'text-anchor': 'end' }, show(x.max))
+        var d = '', pen = false
+        pts.forEach(function (p, i) { if (p === null) { pen = false; return } d += (pen ? 'L' : 'M') + X(i) + ' ' + Y(p); pen = true })
+        shape('path', { d: d, class: 'line' })
+        if (isFinite(y)) shape('circle', { cx: X(60 * (v[x.name] - x.min) / (x.max - x.min)), cy: Y(y), r: 10, class: 'dot' })
+        cap.textContent = 'The line shows how ' + D.result.toLowerCase() + ' changes as you move “' + x.label + '”.'
+        big.textContent = D.result + ': ' + unit(show(y), D.unit)
+        var m = D.messages.find(function (q) { return q.upTo === null || y <= q.upTo }) || D.messages[D.messages.length - 1]
+        say.textContent = isFinite(y) ? m.text : 'There is no answer for these numbers. Try others.'
+      }
+      root.append(knobs, big, svg, cap, say); draw()
+    },
+    sort: function () {
+      var left = shuffle(D.items), right = 0, card = el('p', { class: 'card' }), row = el('div', { class: 'bins' }), piles = []
+      D.bins.forEach(function (b, i) {
+        var ul = el('ul'); piles.push(ul)
+        row.appendChild(el('div', {}, [btn(b, function () { put(i) }), ul]))
+      })
+      function put(i) {
+        var it = left[0]; if (!it) return
+        if (it.bin === i) { right++; left.shift(); piles[i].appendChild(el('li', { text: it.text })); say.textContent = 'Yes. ' + it.why }
+        else { left.push(left.shift()); say.textContent = 'Not that group. It will come back, so think it over.' }
+        draw()
+      }
+      function draw() {
+        var done = !left.length
+        card.textContent = done ? 'All ' + right + ' sorted.' : left[0].text
+        row.querySelectorAll('button').forEach(function (b) { b.disabled = done })
+        again.hidden = !done
+      }
+      var again = btn('Start over', function () { left = shuffle(D.items); right = 0; piles.forEach(function (p) { p.textContent = '' }); say.textContent = ''; draw() }, 'go')
+      root.append(card, row, say, again); draw()
+    },
+    order: function () {
+      var now = shuffle(D.items.map(function (t, i) { return { t: t, i: i } })), list = el('ol', { class: 'order' })
+      if (now.every(function (x, i) { return x.i === i })) now.push(now.shift())
+      function move(i, by) {
+        var x = now.splice(i, 1)[0]; now.splice(i + by, 0, x); draw()
+        var b = list.children[i + by].querySelectorAll('button'), want = b[by < 0 ? 0 : 1]; (want.disabled ? b[by < 0 ? 1 : 0] : want).focus()
+        say.textContent = x.t + ' is now number ' + (i + by + 1) + '.'
+      }
+      function draw(check) {
+        list.textContent = ''
+        now.forEach(function (x, i) {
+          var up = btn('Up', function () { move(i, -1) }), down = btn('Down', function () { move(i, 1) })
+          up.setAttribute('aria-label', 'Move up: ' + x.t); down.setAttribute('aria-label', 'Move down: ' + x.t)
+          up.disabled = i === 0; down.disabled = i === now.length - 1
+          list.appendChild(el('li', { class: check ? (x.i === i ? 'ok' : 'no') : '' }, [el('span', { text: x.t + (check ? (x.i === i ? ' (right place)' : ' (move this one)') : '') }), up, down]))
+        })
+      }
+      root.append(list, btn('Check my order', function () {
+        var n = now.filter(function (x, i) { return x.i === i }).length; draw(true)
+        say.textContent = n === now.length ? 'That is the order. ' + D.why : n + ' of ' + now.length + ' are in the right place.'
+      }, 'go'), say); draw()
+    },
+    choice: function () {
+      var row = el('div', { class: 'options' })
+      D.options.forEach(function (o) {
+        var b = btn(o.text, function () {
+          row.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b) })
+          say.className = 'say ' + (o.good ? 'ok' : 'no'); say.textContent = (o.good ? 'A good call. ' : 'Think again. ') + o.result
+        })
+        b.setAttribute('aria-pressed', 'false'); row.appendChild(b)
+      })
+      root.append(el('p', { class: 'card', text: D.situation }), row, say)
+    },
+  }
+  if (D && play[D.kind]) play[D.kind]()
+  function size() {
+    var h = Math.ceil(document.body.getBoundingClientRect().height)
+    parent.postMessage({ lecto: 'size', height: h }, '*')
+    // In the published book the frame is on the same site, so it can fit
+    // its own box. In Lecto and Canvas this is null and nothing happens.
+    var f = window.frameElement
+    if (!f || !f.parentElement || !f.parentElement.style.paddingBottom) return
+    f.parentElement.style.paddingBottom = '0px'; f.parentElement.style.height = h + 4 + 'px'
+  }
+  if (window.ResizeObserver) new ResizeObserver(size).observe(document.body)
+  addEventListener('load', size)
+})()
+</script></body></html>

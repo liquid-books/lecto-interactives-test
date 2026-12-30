@@ -1,0 +1,34 @@
+# MyST project configuration — https://mystmd.org/guide/configuration
+version: 1
+project:
+  title: "Interactives Test Book"
+  authors:
+    - name: Lecto Studio
+  description: "Interactives Test Book"
+  keywords: []
+  license: CC-BY-4.0
+  open_access: true
+  github: https://github.com/liquid-books/lecto-interactives-test
+  numbering:
+    heading_1: true
+    heading_2: true
+    heading_3: true
+    figure: true
+    table: true
+    equation: true
+  exports:
+    - format: pdf
+  # Table of contents — append one entry per chapter, keeping this indentation.
+  toc:
+    - file: index.md
+    - file: chapters/ch01-saving.md
+      title: "Chapter 1: How Savings Grow"
+
+site:
+  template: book-theme
+  title: "Interactives Test Book"
+  options:
+    logo_text: "Interactives Test Book"
+    logo_url: "/"
+  parts:
+    primary_sidebar_footer: primary-sidebar-footer.md
