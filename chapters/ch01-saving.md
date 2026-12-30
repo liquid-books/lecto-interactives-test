@@ -6,7 +6,7 @@ description: "A short sample chapter with two live interactives."
 
 # How Savings Grow
 
-This is a sample chapter. It exists to test interactives inside a published book.
+This is a sample chapter. It exists to test interactives inside a published book. Try both of them below.
 
 ## Time does most of the work
 
