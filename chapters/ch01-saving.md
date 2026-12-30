@@ -14,7 +14,7 @@ Money in a savings account earns interest. The next year, the interest earns int
 
 :::{iframe} /lecto-interactives-test/interactives/ch01-savings-growth.html
 :width: 100%
-**Try it:** Watch one deposit grow. [Open it full size](/lecto-interactives-test/interactives/ch01-savings-growth.html)
+**Try it:** Watch one deposit grow. [Open it full size](/interactives/ch01-savings-growth.html)
 :::
 
 ## Where to start
@@ -23,5 +23,5 @@ A savings plan has an order. Each step makes the next one safer.
 
 :::{iframe} /lecto-interactives-test/interactives/ch01-savings-order.html
 :width: 100%
-**Try it:** Put a savings plan in order. [Open it full size](/lecto-interactives-test/interactives/ch01-savings-order.html)
+**Try it:** Put a savings plan in order. [Open it full size](/interactives/ch01-savings-order.html)
 :::
